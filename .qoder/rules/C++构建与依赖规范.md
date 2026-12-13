@@ -76,35 +76,12 @@ FetchContent_Declare(
 
 ## 测试钩子开关
 
-钩子的设计规则见 `C++项目规范.md`「AI 自测钩子」，这里只定义构建侧写法。
-
-以下假定 `core` 与 `core_tests` 已创建，常规单测源已加入目标。开关默认关闭；开启后只在 Debug/RelWithDebInfo 生效，单配置与多配置生成器使用相同条件：
-
-```cmake
-option(PROJECT_ENABLE_TEST_HOOKS "启用测试构建中的自测钩子" OFF)
-
-set(_project_test_hooks
-    "$<AND:$<BOOL:${PROJECT_ENABLE_TEST_HOOKS}>,$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>>")
-target_compile_definitions(core PUBLIC
-    "$<${_project_test_hooks}:PROJECT_ENABLE_TEST_HOOKS>")
-
-# 钩子用例与宏使用同一配置条件；绝对路径避免跨目录解释歧义
-# 常规单测独立加入，不受钩子开关影响
-target_sources(core_tests PRIVATE
-    "$<${_project_test_hooks}:${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/timeline/TimelineController_hook_test.cpp>")
-```
-
-新增自定义测试配置时显式扩展允许列表；不得把所有非 Release 配置都默认视作测试构建。验证至少覆盖开关 ON/OFF 与 Debug/Release 组合；Release 即使开关为 ON 也不能获得钩子宏或源文件。
-
-关键点：
-
-- 宏必须用 `PUBLIC` 传递给消费方。写成 `PRIVATE` 时，链接该库的测试目标拿不到宏，钩子成员不可见会直接编译失败；若测试目标自行补定义，则同一头文件在两侧展开出不同的类定义。两种后果都比多注入一个宏严重。
-- 钩子用例必须与常规单测分文件（`<类名>_hook_test.cpp`），否则无法只排除钩子部分，Release 构建会整体失败。
+钩子的设计、CMake 开关写法、PUBLIC 传递要求与验证组合统一见 `测试规范.md`「测试钩子」；构建类型表中的钩子列是本文件唯一保留的钩子约束（Release 必须关闭）。
 
 ---
 
 ## CI 门禁
 
-产品代码变更按项目矩阵执行格式化、静态分析、编译、测试与适用的 Sanitizer；纯文档等变更可以只运行对应检查。仓库配置的必需检查不得绕过；环境缺失时记录验证缺口，不自行关闭门禁。
+产品代码变更按项目矩阵执行格式化、静态分析、编译、测试与适用的 Sanitizer；纯文档等变更可以只运行对应检查。仓库配置的必需检查不得绕过，不自行关闭门禁。
 
 工作流的权限、Action 版本固定与不可信 PR 隔离见 `Git工作流规范.md`。
