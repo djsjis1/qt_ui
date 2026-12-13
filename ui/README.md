@@ -1,24 +1,26 @@
-# ui-kit 组件库约定
+# ui 组件目录约定
 
 一个文件夹 = 一个可以独立搬运的控件。整个目录拷到别的 Qt 工程里，加一行
-`add_subdirectory(ui-kit/<控件名>)` 即可使用。
+`add_subdirectory(ui/<控件名>)` 即可使用。
 
 ## 目录结构
 
 ```
-ui-kit/
+ui/
+  README.md            # 本文件
   <控件名>/
-    CMakeLists.txt      # 编译成静态库，头文件目录 PUBLIC 导出
-    <控件名>.h/.cpp     # 对外类
-    README.md           # 接口、用法、依赖、限制
+    CMakeLists.txt     # 编译成静态库（头文件目录 PUBLIC 导出）+ 组件自带的 demo 目标
+    main.cpp           # 演示入口（组件目录内维护，不依赖工程根目录）
+    <控件名>.h/.cpp    # 对外类
+    ...
 ```
 
 ## 新增控件的步骤
 
 1. 复制一个现有目录，改名并替换类名。
-2. 在 `CMakeLists.txt` 里改静态库目标名与源文件列表。
+2. 在组件 `CMakeLists.txt` 里改静态库目标名与源文件列表。
 3. 在根 `CMakeLists.txt` 的 `add_subdirectory()` 列表里加一行。
-4. 在 `ui/` 的演示界面里接入，确认能编能跑。
+4. 运行组件自带的 demo，确认能编能跑。
 
 ## 约束
 
@@ -34,5 +36,4 @@ ui-kit/
 
 | 组件 | 说明 |
 | --- | --- |
-| `plot` | 实时曲线控件：环形缓冲 + 按像素列 min/max 聚合 + 自绘坐标轴；支持跟随/全览/任意视口、线与点样式、序号丢包断线 |
-| `param-table` | 参数矩阵表格：行=参数、列=数据源（X/Y/Z 轴），列可显隐，双击编辑并校验范围，读写底层由调用者实现 |
+| `curve` | 曲线控件（开发中）：`Points` 固定容量环形缓冲（按块淘汰 + 块极值缓存）+ `CurveWidget` 骨架；`paintEvent` 尚未实现 |

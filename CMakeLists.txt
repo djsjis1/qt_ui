@@ -28,37 +28,5 @@ if(QT_VERSION_MAJOR GREATER_EQUAL 6)
     qt_standard_project_setup()
 endif()
 
-# 可复用 UI 组件库：一个文件夹一个控件，新增组件照抄一行 add_subdirectory
-add_subdirectory(ui-kit/plot)
-add_subdirectory(ui-kit/param-table)
-
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    qt_add_executable(${PROJECT_NAME}
-        main.cpp
-        ui/mainwidget.h
-        ui/mainwidget.cpp
-    )
-else()
-    add_executable(${PROJECT_NAME}
-        main.cpp
-        ui/mainwidget.h
-        ui/mainwidget.cpp
-    )
-endif()
-
-# ui 目录加入头文件搜索路径，源文件里可以 #include "mainwidget.h"
-target_include_directories(${PROJECT_NAME} PRIVATE ui)
-
-# MSVC 默认按本地代码页解析源文件，显式指定 UTF-8 避免源码中的中文乱码
-if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE /utf-8)
-endif()
-
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt${QT_VERSION_MAJOR}::Widgets plot param_table)
-
-# 可执行文件统一输出到 bin 目录，方便运行脚本与手工查找
-set_target_properties(${PROJECT_NAME} PROPERTIES
-    WIN32_EXECUTABLE ON
-    MACOSX_BUNDLE ON
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
-)
+# ui/ 下一个目录一个控件；组件目录内自带演示入口（main.cpp + curve_demo 目标）
+add_subdirectory(ui/curve)
